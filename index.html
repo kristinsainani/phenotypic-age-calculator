@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<!-- saved from url=(0065)file:///C:/Users/kcobb/Desktop/phenotypic_age_calculator_app.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Normal Curves — Phenotypic Age Calculator</title>
+  <style>
+    :root {
+      --bg: #faf8f3;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --accent: #7c3aed;
+      --accent-2: #ede9fe;
+      --line: #e5e7eb;
+      --good: #065f46;
+      --warn: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #fcfbf7 0%, #f7f4ee 100%);
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+    .hero {
+      margin-bottom: 20px;
+      padding: 28px;
+      border-radius: 22px;
+      background: radial-gradient(circle at top right, #f3e8ff 0, #ffffff 36%), var(--card);
+      box-shadow: 0 12px 40px rgba(0,0,0,.06);
+      border: 1px solid rgba(124,58,237,.12);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.9rem, 3vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+    .sub {
+      margin: 0;
+      max-width: 780px;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.55;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.05);
+      overflow: hidden;
+    }
+    .card-inner { padding: 22px; }
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      letter-spacing: -.01em;
+    }
+    .helper {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.5;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 650px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-size: .93rem;
+      font-weight: 600;
+    }
+    .hint {
+      color: var(--muted);
+      font-size: .8rem;
+      line-height: 1.3;
+    }
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 8px;
+    }
+    .input-row.single { grid-template-columns: 1fr; }
+    input, select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+    input:focus, select:focus {
+      outline: 2px solid #c4b5fd;
+      border-color: #a78bfa;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-size: .97rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .06s ease, opacity .2s ease;
+    }
+    button:hover { opacity: .95; }
+    button:active { transform: translateY(1px); }
+    .primary { background: var(--accent); color: white; }
+    .secondary { background: var(--accent-2); color: #4c1d95; }
+    .ghost { background: #f3f4f6; color: #374151; }
+    .result-box {
+      padding: 18px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #f8f5ff, #ffffff);
+      border: 1px solid #ddd6fe;
+      margin-bottom: 14px;
+    }
+    .kicker {
+      color: var(--muted);
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 6px;
+    }
+    .big-number {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      line-height: .95;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      margin: 0 0 4px;
+    }
+    .compare {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .compare.good { color: var(--good); }
+    .compare.warn { color: var(--warn); }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+    }
+    .stat .label {
+      color: var(--muted);
+      font-size: .84rem;
+      margin-bottom: 4px;
+    }
+    .stat .value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+    .note, .foot {
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.55;
+    }
+    .mini {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+    }
+    .pill {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: .8rem;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    .error {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+      font-size: .95rem;
+      line-height: 1.45;
+    }
+    .source-box {
+      margin-top: 16px;
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Phenotypic Age Calculator</h1>
+      <p class="sub">
+        A Normal Curves–style demo calculator based on the Levine phenotypic age formula.
+        Enter your age and the 9 blood measures, or leave blanks and let the page fill in fun placeholder defaults so people can still get a number.
+      </p>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-inner">
+          <h2 class="section-title">Inputs</h2>
+          <p class="helper">
+            This version accepts common U.S. lab units and converts them behind the scenes into the units used in the published formula.
+            Blank fields can be filled with placeholder defaults.
+          </p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="age">Chronological age</label>
+              <div class="input-row single">
+                <input id="age" type="number" step="0.1" min="0" placeholder="e.g. 45">
+              </div>
+              <div class="hint">Years</div>
+            </div>
+
+            <div class="field">
+              <label for="albumin">Albumin</label>
+              <div class="input-row">
+                <input id="albumin" type="number" step="0.01" min="0" placeholder="4.3">
+                <select id="albumin_unit">
+                  <option value="g/dL">g/dL</option>
+                  <option value="g/L">g/L</option>
+                </select>
+              </div>
+              <div class="hint">Formula expects g/L</div>
+            </div>
+
+            <div class="field">
+              <label for="creatinine">Creatinine</label>
+              <div class="input-row">
+                <input id="creatinine" type="number" step="0.01" min="0" placeholder="0.9">
+                <select id="creatinine_unit">
+                  <option value="mg/dL">mg/dL</option>
+                  <option value="umol/L">µmol/L</option>
+                </select>
+              </div>
+              <div class="hint">Formula expects µmol/L</div>
+            </div>
+
+            <div class="field">
+              <label for="glucose">Glucose</label>
+              <div class="input-row">
+                <input id="glucose" type="number" step="0.1" min="0" placeholder="90">
+                <select id="glucose_unit">
+                  <option value="mg/dL">mg/dL</option>
+                  <option value="mmol/L">mmol/L</option>
+                </select>
+              </div>
+              <div class="hint">Formula expects mmol/L</div>
+            </div>
+
+            <div class="field">
+              <label for="crp">C-reactive protein (CRP)</label>
+              <div class="input-row">
+                <input id="crp" type="number" step="0.01" min="0.001" placeholder="1.5">
+                <select id="crp_unit">
+                  <option value="mg/L">mg/L</option>
+                  <option value="mg/dL">mg/dL</option>
+                </select>
+              </div>
+              <div class="hint">Formula uses ln(CRP) with CRP in mg/dL</div>
+            </div>
+
+            <div class="field">
+              <label for="lymph">Lymphocyte percent</label>
+              <div class="input-row single">
+                <input id="lymph" type="number" step="0.1" min="0" placeholder="30">
+              </div>
+              <div class="hint">Percent</div>
+            </div>
+
+            <div class="field">
+              <label for="mcv">Mean cell volume (MCV)</label>
+              <div class="input-row single">
+                <input id="mcv" type="number" step="0.1" min="0" placeholder="90">
+              </div>
+              <div class="hint">fL</div>
+            </div>
+
+            <div class="field">
+              <label for="rdw">Red cell distribution width (RDW)</label>
+              <div class="input-row single">
+                <input id="rdw" type="number" step="0.1" min="0" placeholder="13">
+              </div>
+              <div class="hint">Percent</div>
+            </div>
+
+            <div class="field">
+              <label for="alp">Alkaline phosphatase</label>
+              <div class="input-row single">
+                <input id="alp" type="number" step="0.1" min="0" placeholder="70">
+              </div>
+              <div class="hint">U/L</div>
+            </div>
+
+            <div class="field">
+              <label for="wbc">White blood cell count</label>
+              <div class="input-row">
+                <input id="wbc" type="number" step="0.01" min="0" placeholder="6.0">
+                <select id="wbc_unit">
+                  <option value="K/uL">K/µL</option>
+                  <option value="10^9/L">10^9/L</option>
+                </select>
+              </div>
+              <div class="hint">Formula expects 1000 cells/µL; these are numerically equivalent</div>
+            </div>
+          </div>
+
+          <div class="buttons">
+            <button class="primary" id="calcBtn">Calculate phenotypic age</button>
+            <button class="secondary" id="defaultsBtn" type="button">Fill fun defaults</button>
+            <button class="ghost" id="clearBtn" type="button">Clear</button>
+          </div>
+
+          <div class="error" id="errorBox" style="display: none;"></div>
+
+          <div class="mini">
+            <div class="pill">Default age: 45</div>
+            <div class="pill">Albumin: 4.3 g/dL</div>
+            <div class="pill">Creatinine: 0.9 mg/dL</div>
+            <div class="pill">Glucose: 90 mg/dL</div>
+            <div class="pill">CRP: 1.5 mg/L</div>
+            <div class="pill">Lymphocytes: 30%</div>
+            <div class="pill">MCV: 90 fL</div>
+            <div class="pill">RDW: 13%</div>
+            <div class="pill">ALP: 70 U/L</div>
+            <div class="pill">WBC: 6.0 K/µL</div>
+            <p class="note" style="margin-bottom:0; margin-top:10px;">
+              These defaults are just friendly placeholder values for demo purposes, not official NHANES means and not a medical recommendation.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div class="card-inner">
+          <h2 class="section-title">Results</h2>
+
+          <div class="result-box">
+            <div class="kicker">Estimated phenotypic age</div>
+            <div class="big-number" id="phenoAge">38.6 years</div>
+            <p class="compare good" id="comparison">6.4 years younger than chronological age.</p>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="label">10-year mortality score used inside the formula</div>
+              <div class="value" id="mortalityScore">1.7%</div>
+            </div>
+            <div class="stat">
+              <div class="label">Difference from chronological age</div>
+              <div class="value" id="ageGap">-6.4 years</div>
+            </div>
+          </div>
+
+          <div class="source-box">
+            <p class="foot">
+              Notes:
+              this calculator uses the published phenotypic age coefficients, the Gompertz mortality step,
+              and the age conversion equation from the Levine supplementary methods. It is best treated as an educational curiosity.
+            </p>
+            <p class="foot">
+              For real use, people should enter actual lab values and avoid over-interpreting a single score.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULTS = {
+      age: 45,
+      albumin: 4.3,
+      albumin_unit: 'g/dL',
+      creatinine: 0.9,
+      creatinine_unit: 'mg/dL',
+      glucose: 90,
+      glucose_unit: 'mg/dL',
+      crp: 1.5,
+      crp_unit: 'mg/L',
+      lymph: 30,
+      mcv: 90,
+      rdw: 13,
+      alp: 70,
+      wbc: 6.0,
+      wbc_unit: 'K/uL'
+    };
+
+    const COEF = {
+      albumin: -0.0336,
+      creatinine: 0.0095,
+      glucose: 0.1953,
+      lncrp: 0.0954,
+      lymph: -0.0120,
+      mcv: 0.0268,
+      rdw: 0.3306,
+      alp: 0.0019,
+      wbc: 0.0554,
+      age: 0.0804,
+      constant: -19.9067,
+      gamma: 0.0076927
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function setDefaults() {
+      Object.entries(DEFAULTS).forEach(([k, v]) => {
+        if ($(k)) $(k).value = v;
+      });
+    }
+
+    function clearFields() {
+      ['age','albumin','creatinine','glucose','crp','lymph','mcv','rdw','alp','wbc'].forEach(id => $(id).value = '');
+      $('albumin_unit').value = 'g/dL';
+      $('creatinine_unit').value = 'mg/dL';
+      $('glucose_unit').value = 'mg/dL';
+      $('crp_unit').value = 'mg/L';
+      $('wbc_unit').value = 'K/uL';
+      clearResults();
+      hideError();
+    }
+
+    function clearResults() {
+      $('phenoAge').textContent = '—';
+      $('comparison').textContent = 'Enter values and click calculate.';
+      $('comparison').className = 'compare';
+      $('mortalityScore').textContent = '—';
+      $('ageGap').textContent = '—';
+    }
+
+    function fillIfBlank(id) {
+      if ($(`${id}`).value === '') {
+        $(`${id}`).value = DEFAULTS[id];
+      }
+    }
+
+    function useDefaultsForBlanks() {
+      ['age','albumin','creatinine','glucose','crp','lymph','mcv','rdw','alp','wbc'].forEach(fillIfBlank);
+      if (!$('albumin_unit').value) $('albumin_unit').value = DEFAULTS.albumin_unit;
+      if (!$('creatinine_unit').value) $('creatinine_unit').value = DEFAULTS.creatinine_unit;
+      if (!$('glucose_unit').value) $('glucose_unit').value = DEFAULTS.glucose_unit;
+      if (!$('crp_unit').value) $('crp_unit').value = DEFAULTS.crp_unit;
+      if (!$('wbc_unit').value) $('wbc_unit').value = DEFAULTS.wbc_unit;
+    }
+
+    function num(id) {
+      return parseFloat($(id).value);
+    }
+
+    function convertAlbumin(value, unit) {
+      return unit === 'g/dL' ? value * 10 : value;
+    }
+    function convertCreatinine(value, unit) {
+      return unit === 'mg/dL' ? value * 88.4 : value;
+    }
+    function convertGlucose(value, unit) {
+      return unit === 'mg/dL' ? value / 18 : value;
+    }
+    function convertCrp(value, unit) {
+      return unit === 'mg/L' ? value / 10 : value;
+    }
+    function convertWbc(value, unit) {
+      return value; // K/uL and 10^9/L are numerically equivalent here
+    }
+
+    function showError(msg) {
+      const box = $('errorBox');
+      box.style.display = 'block';
+      box.textContent = msg;
+    }
+
+    function hideError() {
+      const box = $('errorBox');
+      box.style.display = 'none';
+      box.textContent = '';
+    }
+
+    function calculate() {
+      hideError();
+      useDefaultsForBlanks();
+
+      const age = num('age');
+      const albumin = convertAlbumin(num('albumin'), $('albumin_unit').value);
+      const creatinine = convertCreatinine(num('creatinine'), $('creatinine_unit').value);
+      const glucose = convertGlucose(num('glucose'), $('glucose_unit').value);
+      const crp = convertCrp(num('crp'), $('crp_unit').value);
+      const lymph = num('lymph');
+      const mcv = num('mcv');
+      const rdw = num('rdw');
+      const alp = num('alp');
+      const wbc = convertWbc(num('wbc'), $('wbc_unit').value);
+
+      const values = { age, albumin, creatinine, glucose, crp, lymph, mcv, rdw, alp, wbc };
+      const bad = Object.entries(values).filter(([,v]) => !Number.isFinite(v) || v < 0);
+      if (bad.length) {
+        showError('Please enter non-negative numbers for every field. CRP must be greater than 0 because the formula uses ln(CRP).');
+        clearResults();
+        return;
+      }
+      if (crp <= 0) {
+        showError('CRP must be greater than 0 because the formula uses ln(CRP).');
+        clearResults();
+        return;
+      }
+
+      const xb =
+        COEF.constant +
+        COEF.albumin * albumin +
+        COEF.creatinine * creatinine +
+        COEF.glucose * glucose +
+        COEF.lncrp * Math.log(crp) +
+        COEF.lymph * lymph +
+        COEF.mcv * mcv +
+        COEF.rdw * rdw +
+        COEF.alp * alp +
+        COEF.wbc * wbc +
+        COEF.age * age;
+
+      const gamma = COEF.gamma;
+      const mortalityScore = 1 - Math.exp(-Math.exp(xb) * (Math.exp(120 * gamma) - 1) / gamma);
+
+      if (!(mortalityScore > 0 && mortalityScore < 1)) {
+        showError('The entered values produced an invalid intermediate result. Double-check units and inputs.');
+        clearResults();
+        return;
+      }
+
+      const phenoAge = 141.50225 + Math.log(-0.00553 * Math.log(1 - mortalityScore)) / 0.090165;
+      const gap = phenoAge - age;
+
+      $('phenoAge').textContent = phenoAge.toFixed(1) + ' years';
+      $('mortalityScore').textContent = (mortalityScore * 100).toFixed(1) + '%';
+      $('ageGap').textContent = (gap >= 0 ? '+' : '') + gap.toFixed(1) + ' years';
+
+      const cmp = $('comparison');
+      if (Math.abs(gap) < 1) {
+        cmp.textContent = 'Very close to chronological age.';
+        cmp.className = 'compare';
+      } else if (gap < 0) {
+        cmp.textContent = `${Math.abs(gap).toFixed(1)} years younger than chronological age.`;
+        cmp.className = 'compare good';
+      } else {
+        cmp.textContent = `${gap.toFixed(1)} years older than chronological age.`;
+        cmp.className = 'compare warn';
+      }
+    }
+
+    $('calcBtn').addEventListener('click', calculate);
+    $('defaultsBtn').addEventListener('click', () => { setDefaults(); calculate(); });
+    $('clearBtn').addEventListener('click', clearFields);
+
+    // Preload fun defaults so visitors always see a working example.
+    setDefaults();
+    calculate();
+  </script>
+
+
+</body></html>
